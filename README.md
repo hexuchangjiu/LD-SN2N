@@ -1,30 +1,53 @@
-# LoopSN2N
+# LD-SN2N
 
-## Install · 安装
+**LoopSN2N for Fiji** · Inspect structural changes and response stability on the first denoised image.
 
-Close [Fiji](https://fiji.sc/), download and extract this repository, and open a terminal in the extracted folder. With Python 3.10 or 3.11, run the command below. Replace the path with the Fiji directory that contains `plugins` and `jars`.
+![BioSR microtubules after denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)
 
-For the BioSR example, use Fiji with Java 21. 关闭 Fiji，解压仓库，在仓库目录运行以下命令。BioSR 需要 Fiji 使用 Java 21；第一次安装需要联网。
+*BioSR MT · D1 (left) and D1 + LRM (right). Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
+
+[Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
+
+## Read the map
+
+**D1** is the image you keep. LoopSN2N starts five independent perturbation streams from D1. Two further cycles in each stream probe how local structures respond. These later images serve only as diagnostics.
+
+![Simulated filaments, D1 on the left and the same D1 with LRM on the right](docs/images/filaments.png)
+
+*Simulated filaments · D1 (left) and D1 + LRM (right).*
+
+For a draggable comparison, open [docs/lrm.html](docs/lrm.html) in your browser after extracting the repository.
+
+**Loop Response Map (LRM)**
+
+![Left to right, structural attenuation to enhancement. Bottom to top, lower to higher response stability.](docs/images/lrm-key.png)
+
+- **Structure** · Blue indicates attenuation relative to D1, orange indicates enhancement. Stronger color indicates a larger change.
+- **Stability** · Read from dark to bright within a hue. Brightness increases as the combined effect of the initial shift and variation across streams decreases.
+
+Gray can be the underlying D1 or a neutral or undefined response. A stable response alone cannot establish structural fidelity.
+
+## Install
+
+Close [Fiji](https://fiji.sc/), [download the repository](https://github.com/hexuchangjiu/LD-SN2N/archive/refs/heads/main.zip) and extract it. From the extracted folder, run this command with Python 3.10 or 3.11. Replace the path with the Fiji folder containing `plugins` and `jars`.
 
 ```sh
 python examples/prepare.py --fiji "C:/Fiji.app"
 ```
 
-To install just one example, add `--example simulation` or `--example biosr`. 只需一个示例时，在命令末尾加上对应选项。
+The first installation needs internet access. For BioSR, use Fiji with Java 21. Keep at least 21 GiB free on the drive containing your home folder.
 
-## Run · 运行
+## Run in Fiji
 
-Restart Fiji and open **Plugins → LoopSN2N**. Select an image and its matching model, then click **一键分析** (Analyze). Leave at least 21 GiB free on the drive containing your home folder; results are saved in `LoopSN2N_results` there.
+Restart Fiji and open **Plugins → LoopSN2N**. Choose a matching image and model, then click **一键分析** (Analyze).
 
-| Image · 图像 | Model · 模型 | Feedback · 循环 |
-| --- | --- | --- |
-| `Simulation.tif` | `Simulation.npz` | Full 2048 × 2048 simulated field, with the paired simulation noise setting. 全幅仿真图，使用配套仿真噪声。 |
-| `BioSR_MT.mrc` | `BioSR_MT.npz` | Nine measured microtubule phases. Each feedback step models a new raw exposure, reconstructs it with fairSIM, then denoises. 从原始九相位模拟再曝光，再重建、去噪。 |
+| Example | Image | Model | Install only this example |
+| --- | --- | --- | --- |
+| Filaments | `Simulation.tif` | `Simulation.npz` | Add `--example simulation` |
+| Microtubules | `BioSR_MT.mrc` | `BioSR_MT.npz` | Add `--example biosr` |
 
-## Read D1 and LRM · 看结果
+**导出结果** saves `D1.tif` and `LRM.tif` under `LoopSN2N_results` in your home folder. Fiji displays them separately. The figures here overlay the exported LRM on selected structures in D1.
 
-**D1**, on the left, is the first denoised image. Use **对照输入** to switch between it and the input. 左图 D1 是保留的去噪结果；后续循环不替代 D1。
+[Example images and display method](docs/examples.md) · [Python core](loop-Drift/loopdrift/) · [License](LICENSE) · [Data credits](NOTICE)
 
-**LRM**, on the right, shows the local response to repeated perturbations. Blue indicates weaker gradients; orange indicates stronger gradients. Within the same hue, brighter means more stable across streams. Gray alone does not establish that a structure was preserved. 右图中蓝色表示梯度减弱，橙色表示增强；同一色相下越亮，跨流响应越稳定。颜色不是重建正确率。
-
-Choose **查看循环** to inspect the first stream, or **导出结果** to save `D1.tif` and `LRM.tif`. **重开导出** reopens the saved result. A pass describes this image–model pair under the example settings, not ground-truth accuracy.
+BioSR MT from Chang Qiao and Di Li, [BioSR v9](https://doi.org/10.6084/m9.figshare.13264793.v9), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reconstructed, denoised, cropped and overlaid by LD-SN2N.
