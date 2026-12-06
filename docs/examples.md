@@ -26,9 +26,11 @@ The vertical axis encodes response stability from 0 (bottom) to 1 (top). It comb
 
 Both crops use the D1 and LRM display buffers from release `a9e71b1`. The left 47% shows grayscale D1. The right side uses the identical coordinates and switches to exported LRM colors within a display mask. The mask intersects the project’s multiscale support estimate with D1 display values of at least 42 on the 0–255 scale. This additional cutoff is specific to these illustrations. It can leave dim structures uncolored.
 
-For BioSR, both views subtract 12 gray levels from the original 8-bit D1 display, with a lower limit of zero. The original image sets the overlay mask. Only the grayscale display changes. The simulation uses its original display.
+Both BioSR views use the same display adjustment. It suppresses diffuse background while retaining more intensity along narrow, continuous ridges. Very faint or isolated features can disappear. Use the exported D1 for intensity or continuity measurements. The simulation display is unchanged.
 
-To protect faint filaments within the multiscale support, we apply two lower bounds. For intensity v, the first is 0.62 × v × w, where w is the clipped result of multiplying a Gaussian-smoothed ramp by 2.25 (σ = 2 px, ramp from 0 at 20 to 1 at 42, clipped to [0, 1] before and after filtering). The second is 0.55 × v for pixels on supported runs of at least seven pixels with v ≥ 12 along a horizontal, vertical or diagonal line. We round to the nearest gray level. Faint, isolated signals can still disappear.
+For an 8-bit value v, the background subtraction is 30 levels up to v = 30, tapering smoothly to 12 levels at v = 86 and above. The transition uses smoothstep, S(t) = t²(3 − 2t) with t clipped to [0, 1]. The subtraction is 30 − 18 S((v − 30) / 56).
+
+For pixels with v ≥ 8, the renderer tests 16 line orientations. At distances 2 through 8 pixels on each side, it compares the line to the brighter of two flanks 5 pixels away. It averages the clipped contrasts (difference minus 3, divided by 20, limited to [0, 1]) on each half and takes the smaller mean. The best orientation gives a score q. The renderer smooths S((q − 0.20) / 0.49) with a Gaussian (σ = 1.55 px), multiplies by 2.1 and clips to [0, 1] to obtain w. The displayed gray value is the larger of the background-subtracted intensity and w × max(v − 12, v / 2), rounded to the nearest integer. The adjustment does not add or interpolate filament pixels.
 
 Before resizing, each selected pixel retains its original LRM RGB value. All other pixels use the grayscale display described above. The display mask does not modify the source TIFFs or scores. Use the full exported map and numerical arrays for measurements.
 

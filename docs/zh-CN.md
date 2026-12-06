@@ -4,7 +4,7 @@
 
 [![BioSR 微管同一视野，左侧为首次去噪图 D1，右侧在 D1 上叠加 LRM](images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
-*BioSR 微管 · 左侧为 SN2N 去噪结果 D1，右侧叠加 LRM。两侧采用相同的背景显示调整。蓝色表示结构减弱，橙色表示结构增强。颜色越亮，响应越稳定。*
+*BioSR 微管 · 左侧为 SN2N 去噪结果 D1，右侧叠加 LRM。两侧仅在显示时抑制微弱背景。蓝色表示结构减弱，橙色表示结构增强。颜色越亮，响应越稳定。*
 
 ## 读懂循环响应图
 

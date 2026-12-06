@@ -4,7 +4,7 @@
 
 [![BioSR microtubules after SN2N denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
-*BioSR MT · SN2N denoising result D1 (left) and D1 + LRM (right). Both views use the same background adjustment for display. Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
+*BioSR MT · SN2N denoising result D1 (left) and D1 + LRM (right). Both views suppress faint background for display. Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
 
 [**Interactive demo ↗**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html) · [Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
 
