@@ -1,8 +1,8 @@
 # LoopSN2N 中文指南
 
-[English](../README.md)
+[**在线交互演示 ↗**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html) · [English](../README.md)
 
-![BioSR 微管同一视野，左侧为首次去噪图 D1，右侧在 D1 上叠加 LRM](images/biosr-mt.png)
+[![BioSR 微管同一视野，左侧为首次去噪图 D1，右侧在 D1 上叠加 LRM](images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
 *BioSR 微管 · 左侧为 D1，右侧为 D1 + LRM。蓝色表示结构减弱，橙色表示结构增强。颜色越亮，响应越稳定。*
 
@@ -10,11 +10,9 @@
 
 **首次去噪结果 D1 是最终保留的图像。** 从 D1 出发，LoopSN2N 在五条独立扰动流中各进行两轮循环。后续图像 D2 和 D3 只用于观察局部结构如何响应扰动。
 
-![仿真丝状结构，左侧为 D1，右侧在同一幅 D1 上叠加 LRM](images/filaments.png)
+[![仿真丝状结构，左侧为 D1，右侧在同一幅 D1 上叠加 LRM](images/filaments.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html#simulation)
 
 *仿真丝状结构 · 左侧为 D1，右侧为 D1 + LRM。*
-
-解压仓库后，用浏览器打开 [docs/lrm.html](lrm.html)，拖动分界线即可对比同一位置的 D1 和叠加结果。
 
 ![横向从蓝到橙表示结构由减弱到增强，纵向从暗到亮表示响应稳定性由低到高](images/lrm-key.png)
 

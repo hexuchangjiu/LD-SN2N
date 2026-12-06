@@ -8,6 +8,18 @@ footer{position:relative;justify-content:center;height:120px;font-size:13px;colo
 <script>const data={"bio-d1": "images/mt-d1.png", "bio-overlay": "images/mt-overlay.png", "sim-d1": "images/filaments-d1.png", "sim-overlay": "images/filaments-overlay.png", "key": "images/lrm-key.png"},get=id=>document.getElementById(id),v=get('v'),buttons=document.querySelectorAll('button');let x=47;
 get('key').src=data.key;
 function move(n){x=Math.min(100,Math.max(0,n));v.style.setProperty('--split',x+'%');v.setAttribute('aria-valuenow',Math.round(x));get('left').hidden=x*v.clientWidth/100<75;get('right').hidden=(100-x)*v.clientWidth/100<112}
-function show(i){const tag=i?'sim':'bio';get('base').src=data[tag+'-d1'];get('layer').src=data[tag+'-overlay'];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('a').hidden=!!i;move(x)}
-buttons.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+let request=0;
+async function show(i){
+ const id=++request,tag=i?'sim':'bio';
+ const pair=['-d1','-overlay'].map(suffix=>{const img=new Image();img.src=data[tag+suffix];return img});
+ v.setAttribute('aria-busy','true');
+ try{await Promise.all(pair.map(img=>img.decode()))}
+ catch{if(id===request){v.removeAttribute('aria-busy');if(!get('base').src){get('base').src=pair[0].src;get('layer').src=pair[1].src}}return}
+ if(id!==request)return;
+ get('base').src=pair[0].src;get('layer').src=pair[1].src;
+ v.removeAttribute('aria-busy');
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('a').hidden=!!i;move(x)}
+function route(){show(location.hash==='#simulation'?1:0)}
+buttons.forEach((b,i)=>b.onclick=()=>{location.hash=i?'simulation':'biosr'});
+window.addEventListener('hashchange',route);route();
 function drag(e){move(100*(e.clientX-v.getBoundingClientRect().left)/v.clientWidth)}v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag(e)};v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId))drag(e)};v.onkeydown=e=>{let t={Home:0,End:100,ArrowLeft:x-2,ArrowRight:x+2}[e.key];if(t!==undefined){move(t);e.preventDefault()}};window.onresize=()=>move(x)</script></html>

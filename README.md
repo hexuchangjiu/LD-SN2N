@@ -2,21 +2,19 @@
 
 **LoopSN2N for Fiji** · Inspect structural changes and response stability on the first denoised image.
 
-![BioSR microtubules after denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)
+[![BioSR microtubules after denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
 *BioSR MT · D1 (left) and D1 + LRM (right). Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
 
-[Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
+[**Interactive demo ↗**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html) · [Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
 
 ## Read the map
 
 **D1** is the image you keep. LoopSN2N starts five independent perturbation streams from D1. Two further cycles in each stream probe how local structures respond. These later images serve only as diagnostics.
 
-![Simulated filaments, D1 on the left and the same D1 with LRM on the right](docs/images/filaments.png)
+[![Simulated filaments, D1 on the left and the same D1 with LRM on the right](docs/images/filaments.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html#simulation)
 
 *Simulated filaments · D1 (left) and D1 + LRM (right).*
-
-For a draggable comparison, open [docs/lrm.html](docs/lrm.html) in your browser after extracting the repository.
 
 **Loop Response Map (LRM)**
 
