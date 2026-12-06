@@ -4,7 +4,7 @@
 
 ## BioSR microtubules
 
-Nine measured phases from Cell_002, level 05, form the SIM reconstruction supplied to the denoiser. Each feedback step models another exposure, reconstructs it with fairSIM and denoises it. The exposure model is specific to this demonstration.
+In this Loop–Drift example, nine measured phases from Cell_002, level 05, form the SIM reconstruction. The Fiji plugin produces D1 with the exposure-paired checkpoint `BioSR_MT.npz`. LoopSN2N then probes that frozen model. Each feedback step models another exposure, reconstructs it with fairSIM and denoises it. The exposure model is specific to this demonstration.
 
 ![Denoised BioSR MT, with LRM added on the right](images/biosr-mt.png)
 
@@ -26,7 +26,11 @@ The vertical axis encodes response stability from 0 (bottom) to 1 (top). It comb
 
 Both crops use the D1 and LRM display buffers from release `a9e71b1`. The left 47% shows grayscale D1. The right side uses the identical coordinates and switches to exported LRM colors within a display mask. The mask intersects the project’s multiscale support estimate with D1 display values of at least 42 on the 0–255 scale. This additional cutoff is specific to these illustrations. It can leave dim structures uncolored.
 
-Before resizing, each selected pixel retains its original LRM RGB value. All other pixels retain D1 grayscale. The display mask does not modify the source TIFFs or scores. Use the full exported map and numerical arrays for measurements.
+For BioSR only, a display curve darkens low grayscale values on both sides of the divider. Intensities of 42 or higher remain unchanged. Below 42, the curve retains more signal near bright filaments. Dim, isolated features can appear fainter. The simulation uses its original grayscale display.
+
+For an 8-bit D1 value `v`, let `clip` limit values to [0, 1]. The proximity weight is `w = clip(2.25 × Gaussian(clip((v − 20) / 22), σ = 2 px))`. With `t = clip((v − 4) / 38)` and `a = 0.09 + 0.72w`, the displayed value is `round(v × (a + (1 − a)t²(3 − 2t)))`. Only the weight map is blurred.
+
+Before resizing, each selected pixel retains its original LRM RGB value. All other pixels use the grayscale display described above. The display mask does not modify the source TIFFs or scores. Use the full exported map and numerical arrays for measurements.
 
 The BioSR crop begins at (32, 403) and spans approximately 940 × 388 source pixels. The simulation crop begins at (199, 540) and spans approximately 1650 × 681 pixels.
 

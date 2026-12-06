@@ -1,10 +1,10 @@
 # LD-SN2N
 
-**LoopSN2N for Fiji** · Inspect structural changes and response stability on the first denoised image.
+**Loop–Drift** · Use LoopSN2N in Fiji to inspect structural changes and response stability on the first denoised image.
 
 [![BioSR microtubules after denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
-*BioSR MT · D1 (left) and D1 + LRM (right). Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
+*BioSR MT · D1 with background suppression for display (left) and the same view with LRM (right). Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
 
 [**Interactive demo ↗**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html) · [Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
 

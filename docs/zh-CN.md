@@ -4,11 +4,11 @@
 
 [![BioSR 微管同一视野，左侧为首次去噪图 D1，右侧在 D1 上叠加 LRM](images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
 
-*BioSR 微管 · 左侧为 D1，右侧为 D1 + LRM。蓝色表示结构减弱，橙色表示结构增强。颜色越亮，响应越稳定。*
+*BioSR 微管 · 左侧为首次去噪结果 D1，右侧叠加 LRM。两侧仅在显示时压暗背景。蓝色表示结构减弱，橙色表示结构增强。颜色越亮，响应越稳定。*
 
 ## 读懂循环响应图
 
-**首次去噪结果 D1 是最终保留的图像。** 从 D1 出发，LoopSN2N 在五条独立扰动流中各进行两轮循环。后续图像 D2 和 D3 只用于观察局部结构如何响应扰动。
+在 Loop–Drift 的 Fiji 示例中，**首次去噪结果 D1 是最终保留的图像。** 从 D1 出发，LoopSN2N 在五条独立扰动流中各进行两轮循环。后续图像 D2 和 D3 只用于观察局部结构如何响应扰动。
 
 [![仿真丝状结构，左侧为 D1，右侧在同一幅 D1 上叠加 LRM](images/filaments.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html#simulation)
 

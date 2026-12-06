@@ -5,7 +5,7 @@ footer{position:relative;justify-content:center;height:120px;font-size:13px;colo
 <main><header><strong>LD-SN2N</strong><nav><button aria-pressed="true">BioSR MT</button><button aria-pressed="false">Simulation</button></nav></header>
 <div id="v" role="slider" tabindex="0" aria-label="D1 与 LRM 分界线" aria-valuemin="0" aria-valuemax="100"><img id="base" alt="首次去噪结果 D1"><img id="layer" alt="D1 结构上的循环响应图"><i></i><span id="left">D1</span><span id="right">D1 + LRM</span></div>
 <footer><div class="scale">结构减弱<div>稳定性高<img id="key" alt="蓝色为结构减弱，橙色为结构增强。亮表示响应稳定性高，暗表示稳定性低。">稳定性低</div>结构增强</div><a href="https://doi.org/10.6084/m9.figshare.13264793.v9" target="_blank" rel="noopener">BioSR · Qiao &amp; Li · CC BY 4.0</a></footer></main>
-<script>const data={"bio-d1": "images/mt-d1.png", "bio-overlay": "images/mt-overlay.png", "sim-d1": "images/filaments-d1.png", "sim-overlay": "images/filaments-overlay.png", "key": "images/lrm-key.png"},get=id=>document.getElementById(id),v=get('v'),buttons=document.querySelectorAll('button');let x=47;
+<script>const data={"bio-d1": "images/mt-d1.png?v=2", "bio-overlay": "images/mt-overlay.png?v=2", "sim-d1": "images/filaments-d1.png", "sim-overlay": "images/filaments-overlay.png", "key": "images/lrm-key.png"},get=id=>document.getElementById(id),v=get('v'),buttons=document.querySelectorAll('button');let x=47;
 get('key').src=data.key;
 function move(n){x=Math.min(100,Math.max(0,n));v.style.setProperty('--split',x+'%');v.setAttribute('aria-valuenow',Math.round(x));get('left').hidden=x*v.clientWidth/100<75;get('right').hidden=(100-x)*v.clientWidth/100<112}
 let request=0;
@@ -18,7 +18,7 @@ async function show(i){
  if(id!==request)return;
  get('base').src=pair[0].src;get('layer').src=pair[1].src;
  v.removeAttribute('aria-busy');
- buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('a').hidden=!!i;move(x)}
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));get('left').title=i?'D1':'D1 · 仅显示时压暗背景';get('base').alt=i?'首次去噪结果 D1':'BioSR D1，展示时压暗背景';document.querySelector('a').hidden=!!i;move(x)}
 function route(){show(location.hash==='#simulation'?1:0)}
 buttons.forEach((b,i)=>b.onclick=()=>{location.hash=i?'simulation':'biosr'});
 window.addEventListener('hashchange',route);route();
