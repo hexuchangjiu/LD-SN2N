@@ -4,7 +4,7 @@
 
 ## BioSR microtubules
 
-In this Loop–Drift example, nine measured phases from Cell_002, level 05, form the SIM reconstruction. The Fiji plugin produces D1 with the exposure-paired checkpoint `BioSR_MT.npz`. LoopSN2N then probes that frozen model. Each feedback step models another exposure, reconstructs it with fairSIM and denoises it. The exposure model is specific to this demonstration.
+In this Loop–Drift example, nine measured phases from Cell_002, level 05, form the SIM reconstruction. The Fiji plugin produces D1 with `BioSR_MT.npz`, an SN2N model fine-tuned for 500 steps on paired exposures. LoopSN2N then probes that frozen model. Each feedback step models another exposure, reconstructs it with fairSIM and denoises it. The exposure model is specific to this demonstration.
 
 ![Denoised BioSR MT, with LRM added on the right](images/biosr-mt.png)
 
@@ -26,9 +26,9 @@ The vertical axis encodes response stability from 0 (bottom) to 1 (top). It comb
 
 Both crops use the D1 and LRM display buffers from release `a9e71b1`. The left 47% shows grayscale D1. The right side uses the identical coordinates and switches to exported LRM colors within a display mask. The mask intersects the project’s multiscale support estimate with D1 display values of at least 42 on the 0–255 scale. This additional cutoff is specific to these illustrations. It can leave dim structures uncolored.
 
-For BioSR only, a display curve darkens low grayscale values on both sides of the divider. Intensities of 42 or higher remain unchanged. Below 42, the curve retains more signal near bright filaments. Dim, isolated features can appear fainter. The simulation uses its original grayscale display.
+For BioSR, both views subtract 12 gray levels from the original 8-bit D1 display, with a lower limit of zero. The original image sets the overlay mask. Only the grayscale display changes. The simulation uses its original display.
 
-For an 8-bit D1 value `v`, let `clip` limit values to [0, 1]. The proximity weight is `w = clip(2.25 × Gaussian(clip((v − 20) / 22), σ = 2 px))`. With `t = clip((v − 4) / 38)` and `a = 0.09 + 0.72w`, the displayed value is `round(v × (a + (1 − a)t²(3 − 2t)))`. Only the weight map is blurred.
+To protect faint filaments within the multiscale support, we apply two lower bounds. For intensity v, the first is 0.62 × v × w, where w is the clipped result of multiplying a Gaussian-smoothed ramp by 2.25 (σ = 2 px, ramp from 0 at 20 to 1 at 42, clipped to [0, 1] before and after filtering). The second is 0.55 × v for pixels on supported runs of at least seven pixels with v ≥ 12 along a horizontal, vertical or diagonal line. We round to the nearest gray level. Faint, isolated signals can still disappear.
 
 Before resizing, each selected pixel retains its original LRM RGB value. All other pixels use the grayscale display described above. The display mask does not modify the source TIFFs or scores. Use the full exported map and numerical arrays for measurements.
 
