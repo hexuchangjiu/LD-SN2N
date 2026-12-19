@@ -1,51 +1,62 @@
 # LD-SN2N
 
-**Loop–Drift** · Use LoopSN2N in Fiji to inspect structural changes and response stability on the first denoised image.
+**LoopSN2N** probes how a denoiser responds along individual structures. In Fiji, compare the first reconstruction (D1) with a Loop Response Map (LRM). The [Python modules](#python-core) also provide the training losses for **DriftingSN2N**.
 
-[![BioSR microtubules after SN2N denoising, with the Loop Response Map overlaid on the right of the same field](docs/images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html)
+[**Explore the images**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html?lang=en#biosr) · [Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [Python core](#python-core) · [中文指南](docs/zh-CN.md)
 
-*BioSR MT · SN2N denoising result D1 (left) and D1 + LRM (right). Both views suppress faint background for display. Blue marks structural attenuation, orange marks enhancement. Brighter colors indicate more stable responses.*
+[![BioSR microtubules. The same filaments continue across the divider from grayscale D1 into the response overlay.](docs/images/biosr-mt.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html?lang=en#biosr)
 
-[**Interactive demo ↗**](https://hexuchangjiu.github.io/LD-SN2N/lrm.html) · [Read the map](#read-the-map) · [Install](#install) · [Run in Fiji](#run-in-fiji) · [中文指南](docs/zh-CN.md)
+*BioSR microtubules.* Follow a filament across the divider. The left shows D1 in grayscale. The right adds the response map at the same coordinates. Both views suppress diffuse background for display. [Image preparation](docs/examples.md#display-method)
 
 ## Read the map
 
-**D1** is the image you keep. LoopSN2N starts five independent perturbation streams from D1. Two further cycles in each stream probe how local structures respond. These later images serve only as diagnostics.
+Use **D1** for image measurements. Starting from this image, LoopSN2N runs five independent perturbation streams. In each stream, two more rounds of perturbation and denoising produce D2 and D3. Their responses describe how the denoiser treats each part of the image.
 
-[![Simulated filaments, D1 on the left and the same D1 with LRM on the right](docs/images/filaments.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html#simulation)
+[![Simulated filaments in D1, with local response colors overlaid to the right of the divider.](docs/images/filaments.png)](https://hexuchangjiu.github.io/LD-SN2N/lrm.html?lang=en#simulation)
 
-*Simulated filaments · D1 (left) and D1 + LRM (right).*
+*Simulated filaments.* [Move the divider](https://hexuchangjiu.github.io/LD-SN2N/lrm.html?lang=en#simulation) across a crossing to compare neighboring branches.
 
-**Loop Response Map (LRM)**
+![Loop Response Map key. Blue to orange indicates decreasing to increasing gradient magnitude. Stability increases from bottom to top.](docs/images/lrm-key.png)
 
-![Left to right, structural attenuation to enhancement. Bottom to top, lower to higher response stability.](docs/images/lrm-key.png)
+- **Color** shows the change in local gradient magnitude relative to D1. Blue means attenuation, orange means enhancement. Stronger color indicates a larger change.
+- **Lightness** shows stability. Within a hue, brighter regions have a more stable response to perturbations.
 
-- **Structure** · Blue indicates attenuation relative to D1, orange indicates enhancement. Stronger color indicates a larger change.
-- **Stability** · Read from dark to bright within a hue. Brightness increases as the combined effect of the initial shift and variation across streams decreases.
-
-Gray can be the underlying D1 or a neutral or undefined response. A stable response alone cannot establish structural fidelity.
+A bright blue filament can lose contrast consistently. A slight shift can also change the local gradient. Check the same site in D1 and the input before interpreting a gap. Gray in the overlay can be the D1 background, a near-neutral response or a region with too little gradient to interpret.
 
 ## Install
 
-Close [Fiji](https://fiji.sc/), [download the repository](https://github.com/hexuchangjiu/LD-SN2N/archive/refs/heads/main.zip) and extract it. From the extracted folder, run this command with Python 3.10 or 3.11. Replace the path with the Fiji folder containing `plugins` and `jars`.
+The public Fiji plugin runs **two supplied image–model pairs**. It verifies both files by checksum. **浏览文件…** (Browse) locates a copy of a supplied file. Custom images, other weights and batch screening are outside this release.
+
+Close [Fiji](https://fiji.sc/), [download and extract LD-SN2N](https://github.com/hexuchangjiu/LD-SN2N/archive/refs/heads/main.zip), then open a terminal in the extracted folder. Use Python **3.10 or 3.11** with internet access for the first installation. Replace the path below with the Fiji folder containing `plugins` and `jars`.
 
 ```sh
 python examples/prepare.py --fiji "C:/Fiji.app"
 ```
 
-The first installation needs internet access. For BioSR, use Fiji with Java 21. Keep at least 21 GiB free on the drive containing your home folder.
+This installs both examples. BioSR requires **Java 21** in Fiji. Analysis needs **21 GiB free on the drive containing your home folder**, even if Fiji is installed elsewhere. To check the default results location and free space without installing anything, run `python examples/prepare.py --check-space`.
+
+| Example | Image | Model | To install just this pair, append |
+| --- | --- | --- | --- |
+| Simulated filaments | `Simulation.tif` | `Simulation.npz` | `--example simulation` |
+| BioSR microtubules | `BioSR_MT.mrc` | `BioSR_MT.npz` | `--example biosr` |
 
 ## Run in Fiji
 
-Restart Fiji and open **Plugins → LoopSN2N**. Choose a matching image and model, then click **一键分析** (Analyze).
+1. Restart Fiji and open **Plugins → LoopSN2N**. Select a pair from the table and click **一键分析** (Analyze).
+2. Inspect D1 on the left and the full LRM on the right. Scroll to zoom both views, drag to pan and double-click to fit the field. **对照输入** (Compare with input) switches the left view while the map stays in place.
+3. Use **查看循环** (View first stream) to follow the same site through six frames. In BioSR, the input is the SIM reconstruction presented to the network.
+4. Click **导出结果** (Export results). Keep the complete folder under `LoopSN2N_results/Exports` in your home directory. **重开导出** reopens the last export. Hold **Shift** while clicking it to choose another export.
 
-| Example | Image | Model | Install only this example |
-| --- | --- | --- | --- |
-| Filaments | `Simulation.tif` | `Simulation.npz` | Add `--example simulation` |
-| Microtubules | `BioSR_MT.mrc` | `BioSR_MT.npz` | Add `--example biosr` |
+Use `D1.tif` and the numerical maps for measurements. The web viewer overlays selected pixels for inspection. A **PASS** describes the response under the example settings only. [Fiji window, exports and checks](docs/examples.md#fiji-window)
 
-**导出结果** saves `D1.tif` and `LRM.tif` under `LoopSN2N_results` in your home folder. Fiji displays them separately. The figures here overlay the exported LRM on selected structures in D1.
+## Python core
 
-[Example images and display method](docs/examples.md) · [Python core](loop-Drift/loopdrift/) · [License](LICENSE) · [Data credits](NOTICE)
+[LoopSN2N](loop-Drift/loopdrift/loop.py) generates feedback trajectories and computes response statistics. [Local maps](loop-Drift/loopdrift/loop_map.py) report stability and gradient gain. [DriftingSN2N](loop-Drift/loopdrift/drifting.py) computes the feature drift used by the [training objectives](loop-Drift/loopdrift/objectives.py).
 
-BioSR MT from Chang Qiao and Di Li, [BioSR v9](https://doi.org/10.6084/m9.figshare.13264793.v9), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reconstructed, denoised, cropped and overlaid by LD-SN2N.
+Both Fiji examples use frozen SN2N models. The [numerical checks](.github/workflows/python.yml) show how to generate a trajectory, render a map and compute gradients for the student model.
+
+---
+
+[Image notes](docs/examples.md) · [Software license](LICENSE) · [Data and model credits](NOTICE)
+
+BioSR microtubules from Chang Qiao and Di Li, [BioSR v9](https://doi.org/10.6084/m9.figshare.13264793.v9), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). LD-SN2N reconstructed, denoised and cropped the images and added the response overlay.

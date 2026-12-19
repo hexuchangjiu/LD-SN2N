@@ -16,6 +16,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 CHUNK = 1024 * 1024
 GIB = 1024**3
+MIN_RUN_SPACE = 21 * GIB
 MT = ("data/BioSR_MT.mrc", 4537096,
       "0aaf8d8ae16a8e46eabdd86dd01e182a4053aae5e56fcb46781eea54bf564b14",
       "https://ndownloader.figshare.com/files/25714514", 1633356198,
@@ -160,9 +161,25 @@ def env(dest, provided):
     return python
 
 
+def show_run_info(biosr):
+    results = Path.home() / "LoopSN2N_results"
+    disk = results if results.exists() else results.parent
+    free = shutil.disk_usage(disk).free
+    print(f"Setup Python: {sys.version.split()[0]} ({sys.executable})")
+    if biosr:
+        print("BioSR requires Java 21 in Fiji.")
+    print(f"Default results folder: {results}")
+    print(f"Free on the results drive: {free / GIB:.2f} GiB (21 GiB required for analysis)")
+    if free < MIN_RUN_SPACE:
+        print("Free up space on the results drive before running the examples.")
+    return free
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--example", choices=("both", "simulation", "biosr"), default="both")
+    p.add_argument("--check-space", action="store_true",
+                   help="Show the default results folder and check free space without installing anything")
     placement = p.add_mutually_exclusive_group()
     placement.add_argument("--fiji", type=Path, help="Fiji installation root (also installs the JAR)")
     placement.add_argument("--dest", type=Path, help="Example directory (default: this checkout)")
@@ -177,6 +194,11 @@ def main():
     otf.add_argument("--otf-mrc", type=Path, help="Already extracted 488 nm OTF MRC")
     p.add_argument("--fairsim-jar", type=Path, help="Local copy of the upstream fairSIM v1.4.1 JAR")
     a = p.parse_args()
+    biosr = a.example != "simulation"
+    if a.check_space:
+        if show_run_info(biosr) < MIN_RUN_SPACE:
+            raise SystemExit(1)
+        return
     jar = None
     if a.fiji:
         fiji = a.fiji.resolve(strict=True)
@@ -188,9 +210,10 @@ def main():
         dest = (a.dest or HERE).absolute()
     if dest == Path(dest.anchor) or dest.is_symlink() or dest.resolve() != dest:
         raise ValueError(f"Refusing root, linked or non-canonical output directory: {dest}")
-    biosr = a.example != "simulation"
     if not biosr and any((a.mt_zip, a.raw_mrc, a.otf_zip, a.otf_mrc, a.fairsim_jar)):
         raise ValueError("BioSR inputs were specified for the simulation example")
+    if jar and not a.files_only:
+        show_run_info(biosr)
     records = json.loads((HERE / "assets.json").read_text(encoding="utf-8"))
     files = [(rel, n, sha) for rel, group, n, sha in records
              if group == "shared" or a.example == "both" or group == a.example]
@@ -248,8 +271,12 @@ def main():
     print(f"Verified {a.example} example files: {dest}")
     if not a.files_only:
         python = env(dest, a.python)
+        print(f"Analysis Python: {python}")
         if a.python:
             print(f"Before starting Fiji, set LOOPSN2N_PYTHON to {python}")
+    if jar and not a.files_only:
+        print("Restart Fiji and open Plugins > LoopSN2N. Select the matching example image and model.")
+        print("Use Browse to locate the supplied files. Custom images and weights are not supported.")
     if not a.fiji:
         print(f"For a separate Fiji installation, set LOOPSN2N_EXAMPLES to {dest}")
 

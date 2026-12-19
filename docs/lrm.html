@@ -1,25 +1,373 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LD-SN2N · D1 + LRM</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e9ebee;font:14px "Segoe UI","Microsoft YaHei",sans-serif}main{width:min(100%,1400px);margin:auto;padding:0 3vw}header,nav,footer,.scale{display:flex;align-items:center}header{height:68px;justify-content:space-between}strong{font-size:18px;letter-spacing:.025em}nav{gap:19px}button{background:none;border:0;color:#9099a3;font:inherit;cursor:pointer;padding:8px 0;border-bottom:1px solid transparent}button[aria-pressed=true]{color:white;border-color:#eee}
-#v{position:relative;height:clamp(265px,100svh - 192px,830px);overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;background:black;--split:47%}#v img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 66%;pointer-events:none}#layer{clip-path:inset(0 0 0 var(--split))}i{position:absolute;left:var(--split);height:100%;width:1px;background:#ffffffae}i:after{content:"‹  ›";position:absolute;top:50%;transform:translate(-50%,-50%);font:19px/27px Arial;border-radius:50%;background:#0b0e12dd;border:1px solid #fffc;width:28px;text-align:center}#v span{position:absolute;top:14px;padding:4px 9px;border-radius:3px;background:#090c10cc;font-size:13px;letter-spacing:.03em}#left{left:13px}#right{right:13px}
-footer{position:relative;justify-content:center;height:120px;font-size:13px;color:#c6ced6}.scale{gap:14px}.scale div{display:grid;text-align:center;gap:5px}.scale img{width:184px;height:46px}a{position:absolute;right:0;bottom:16px;color:#929ba7;font-size:11px;text-decoration:none}@media(max-width:620px){header{height:58px}strong{font-size:15px}nav{font-size:12px;gap:12px}.scale{gap:8px;font-size:12px}.scale img{width:42vw;height:40px}a{bottom:0}#v span{font-size:11px;top:8px}}</style>
-<main><header><strong>LD-SN2N</strong><nav><button aria-pressed="true">BioSR MT</button><button aria-pressed="false">Simulation</button></nav></header>
-<div id="v" role="slider" tabindex="0" aria-label="D1 与 LRM 分界线" aria-valuemin="0" aria-valuemax="100"><img id="base" alt="首次去噪结果 D1"><img id="layer" alt="D1 结构上的循环响应图"><i></i><span id="left">D1</span><span id="right">D1 + LRM</span></div>
-<footer><div class="scale">结构减弱<div>稳定性高<img id="key" alt="蓝色为结构减弱，橙色为结构增强。亮表示响应稳定性高，暗表示稳定性低。">稳定性低</div>结构增强</div><a href="https://doi.org/10.6084/m9.figshare.13264793.v9" target="_blank" rel="noopener">BioSR · Qiao &amp; Li · CC BY 4.0</a></footer></main>
-<script>const data={"bio-d1": "images/mt-d1.png?v=4", "bio-overlay": "images/mt-overlay.png?v=4", "sim-d1": "images/filaments-d1.png", "sim-overlay": "images/filaments-overlay.png", "key": "images/lrm-key.png"},get=id=>document.getElementById(id),v=get('v'),buttons=document.querySelectorAll('button');let x=47;
-get('key').src=data.key;
-function move(n){x=Math.min(100,Math.max(0,n));v.style.setProperty('--split',x+'%');v.setAttribute('aria-valuenow',Math.round(x));get('left').hidden=x*v.clientWidth/100<109;get('right').hidden=(100-x)*v.clientWidth/100<112}
-let request=0;
-async function show(i){
- const id=++request,tag=i?'sim':'bio';
- const pair=['-d1','-overlay'].map(suffix=>{const img=new Image();img.src=data[tag+suffix];return img});
- v.setAttribute('aria-busy','true');
- try{await Promise.all(pair.map(img=>img.decode()))}
- catch{if(id===request){v.removeAttribute('aria-busy');if(!get('base').src){get('base').src=pair[0].src;get('layer').src=pair[1].src}}return}
- if(id!==request)return;
- get('base').src=pair[0].src;get('layer').src=pair[1].src;
- v.removeAttribute('aria-busy');
- buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));get('left').textContent=i?'D1':'SN2N · D1';get('left').title=i?'D1':'D1 · 仅显示时压暗背景';get('base').alt=i?'首次去噪结果 D1':'BioSR SN2N 去噪结果 D1，展示时压暗背景';document.querySelector('a').hidden=!!i;move(x)}
-function route(){show(location.hash==='#simulation'?1:0)}
-buttons.forEach((b,i)=>b.onclick=()=>{location.hash=i?'simulation':'biosr'});
-window.addEventListener('hashchange',route);route();
-function drag(e){move(100*(e.clientX-v.getBoundingClientRect().left)/v.clientWidth)}v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag(e)};v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId))drag(e)};v.onkeydown=e=>{let t={Home:0,End:100,ArrowLeft:x-2,ArrowRight:x+2}[e.key];if(t!==undefined){move(t);e.preventDefault()}};window.onresize=()=>move(x)</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Compare the first SN2N reconstruction with local response maps for BioSR microtubules and simulated filaments.">
+  <title>Loop Response Map · LD-SN2N</title>
+  <style>
+    * { box-sizing: border-box }
+    :root {
+      color-scheme: dark;
+      --paper: #0b0e12;
+      --text: #eef2f6;
+      --soft: #b7c1cc;
+      --faint: #99a7b6;
+      --line: #2a333d;
+      --blue: #96ddff;
+      --orange: #ffc18c;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--text);
+      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 1496px; margin: auto; padding: 0 clamp(16px, 3.4vw, 52px) }
+    [hidden] { display: none !important }
+    a { text-decoration: none; color: inherit }
+    a:hover, button:hover { color: white; text-decoration: underline; text-underline-offset: 4px }
+    button { font: inherit; background: none; color: inherit; padding: 0; cursor: pointer; border: 0 }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px }
+    header, h1, nav, .tools, .caption, .legend, footer, .links, .pair {
+      display: flex;
+      align-items: center;
+    }
+    header { min-height: 72px; gap: 30px }
+    h1 { margin: 0 auto 0 0; gap: 18px; font-size: 19px; font-weight: 650; letter-spacing: .01em }
+    h1 span { padding-left: 18px; border-left: 1px solid #404954; color: var(--soft); font-size: 14px; font-weight: 400 }
+    nav { gap: clamp(16px, 2vw, 32px); color: var(--faint) }
+    nav button { position: relative; min-height: 44px }
+    nav button[aria-pressed=true] { color: white; text-decoration: none }
+    nav button[aria-pressed=true]::after {
+      content: ""; height: 2px; position: absolute; bottom: 1px; left: 0; right: 0; background: var(--blue);
+    }
+    .tools { min-height: 44px; column-gap: 20px; font-size: 13px; color: var(--soft) }
+    .tools::before { content: ""; height: 16px; border-left: 1px solid var(--line) }
+    .tools button { min-height: 44px }
+    #language { min-width: 32px; text-align: right }
+    .stage {
+      position: relative; background: #040609;
+      height: clamp(320px, 100vh - 262px, 850px);
+      height: clamp(320px, 100svh - 262px, 850px);
+      display: grid; place-items: center; container-type: size; overflow: hidden;
+    }
+    #viewer {
+      position: relative; width: 100%; height: 100%;
+      background: black; overflow: hidden; cursor: ew-resize; outline-offset: -3px;
+      touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+      --split: 47%;
+    }
+    #viewer.full { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh) }
+    #viewer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 66%; pointer-events: none }
+    #viewer.sim img { object-position: 50% 50% }
+    #viewer.full img { object-fit: contain }
+    #overlay { clip-path: inset(0 0 0 var(--split)) }
+    #divider {
+      position: absolute; left: var(--split); inset-block: 0; width: 1px;
+      background: #ffffffc9; box-shadow: 0 0 3px #000b; pointer-events: none;
+    }
+    #divider svg {
+      position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%; background: #0b0e12d9; border: 1px solid #fffd;
+    }
+    #viewer:active #divider svg { background: #1d3448 }
+    .label {
+      position: absolute; top: 16px; padding: 4px 10px; background: #090c10db; font-size: 13px;
+      border-radius: 3px; letter-spacing: .035em; font-weight: 550; pointer-events: none;
+    }
+    #left { left: 16px }
+    #right { right: 16px }
+    .status { position: absolute; display: flex; padding: 10px 16px; gap: 16px; align-items: center; background: #10161ef5 }
+    .status button { text-decoration: underline; text-underline-offset: 3px }
+    .caption { justify-content: space-between; gap: 34px; padding: 20px 0; min-height: 124px }
+    .notes { max-width: 660px }
+    p { margin: 0 }
+    #field { color: var(--text); font-weight: 550; font-variant-numeric: tabular-nums }
+    #hint { color: var(--soft); margin: 5px 0 2px }
+    #display { color: var(--faint); font-size: 13px }
+    .legend { gap: 13px; font-size: 12px; color: var(--soft); text-align: center; flex-shrink: 0 }
+    .key { display: grid; gap: 4px }
+    .key img { width: 134px; height: auto; display: block }
+    .legend > span { min-width: 88px }
+    #down { color: var(--blue) }
+    #up { color: var(--orange) }
+    footer { border-top: 1px solid var(--line); padding: 15px 0 19px; gap: 16px; justify-content: space-between; font-size: 12px; color: var(--faint) }
+    .links, .pair { gap: 18px; flex-wrap: wrap }
+    footer a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #596572 }
+    @media (max-width: 930px) {
+      header { flex-wrap: wrap; gap: 0; padding-top: 10px }
+      nav { order: 3; width: 100%; margin-bottom: 10px; gap: 24px }
+      .tools::before { display: none }
+      .caption { gap: 16px }
+      .legend { gap: 8px }
+      .key img { width: 112px }
+      .stage { height: clamp(310px, 100svh - 334px, 720px) }
+    }
+    @media (max-width: 690px) {
+      h1 { gap: 10px; font-size: 17px }
+      h1 span { padding-left: 10px; font-size: 12px }
+      .tools { font-size: 12px; gap: 12px }
+      .stage { height: clamp(240px, min(97vw, 62svh), 540px) }
+      .caption { flex-direction: column-reverse; align-items: stretch; padding: 14px 0 18px }
+      .legend { justify-content: center; gap: 4px; font-size: 11px }
+      .legend > span { min-width: 0; flex: 1; text-align: left; padding-left: 6px }
+      .legend > #down { text-align: right; padding: 0 6px 0 0 }
+      .key img { width: clamp(92px, 29vw, 126px) }
+      .label { font-size: 11px; top: 8px; padding: 3px 6px }
+      #left { left: 8px }
+      #right { right: 8px }
+      footer { flex-direction: column-reverse; align-items: start; gap: 10px }
+      .notes { font-size: 13px }
+      #display { font-size: 12px }
+      .links, .pair { gap: 12px }
+    }
+    @media (max-width: 440px) {
+      h1 span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+      nav { font-size: clamp(11px, 3.65vw, 13px); gap: 14px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><a href="https://github.com/hexuchangjiu/LD-SN2N">LD-SN2N</a><span id="heading">Loop Response Map</span></h1>
+    <nav id="samples" aria-label="Sample">
+      <button id="bio" aria-pressed="true">BioSR microtubules</button>
+      <button id="sim" aria-pressed="false">Simulated filaments</button>
+    </nav>
+    <div class="tools">
+      <button id="fit" aria-controls="viewer">Full field</button>
+      <button id="language" lang="zh-CN">中文</button>
+    </div>
+  </header>
+  <div class="stage">
+    <div id="viewer" role="slider" tabindex="0" aria-label="D1 and response overlay" aria-describedby="hint"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="47">
+      <img id="base" alt="">
+      <img id="overlay" alt="">
+      <span class="label" id="left">D1</span>
+      <span class="label" id="right">D1 + LRM</span>
+      <div id="divider" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 11l-5 5 5 5M20 11l5 5-5 5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="status" id="status" hidden><span id="message" role="status"></span><button id="retry" hidden>Retry</button></div>
+  </div>
+  <section class="caption" aria-labelledby="field">
+    <div class="notes">
+      <p id="field" aria-live="polite"></p>
+      <p id="hint"></p>
+      <p id="display"></p>
+    </div>
+    <div class="legend">
+      <span id="down">Attenuation</span>
+      <div class="key">
+        <span id="high">High stability</span>
+        <img src="images/lrm-key.png" width="401" height="161" alt="">
+        <span id="low">Low stability</span>
+      </div>
+      <span id="up">Enhancement</span>
+    </div>
+  </section>
+  <footer>
+    <div class="pair" id="credit" hidden>
+      <a href="https://doi.org/10.6084/m9.figshare.13264793.v9">BioSR v9 · Qiao &amp; Li</a>
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </div>
+    <div class="links">
+      <a id="notes" href="https://github.com/hexuchangjiu/LD-SN2N/blob/main/docs/examples.md#display-method">Display method</a>
+      <a id="guide" href="https://github.com/hexuchangjiu/LD-SN2N#run-in-fiji">Run in Fiji</a>
+    </div>
+  </footer>
+  <noscript><p>JavaScript is required for the slider. <a href="images/biosr-mt.png">BioSR</a> · <a href="images/filaments.png">Simulation</a></p></noscript>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const viewer = byId('viewer');
+  const samples = {
+    biosr: {
+      files: ['mt-d1.png?v=4', 'mt-overlay.png?v=4'],
+      field: ['BioSR microtubules · Cell_002 · Level 05 · 1004 × 1004 px', 'BioSR 微管 · Cell_002 · Level 05 · 1004 × 1004 像素'],
+      display: ['Both views suppress diffuse background. Use the exported TIFFs for measurements.', '两侧显示均压低了弥散背景。定量测量请使用导出的 TIFF 文件。']
+    },
+    simulation: {
+      files: ['filaments-d1.png', 'filaments-overlay.png'],
+      field: ['Simulated filaments · Gaussian perturbations · 2048 × 2048 px', '仿真细丝 · 高斯扰动 · 2048 × 2048 像素'],
+      display: ['Color is shown on selected structures. The full response map is available in Fiji.', '网页只在选定结构上叠色。完整响应图可在 Fiji 中查看。']
+    }
+  };
+  const labels = {
+    heading: ['Loop Response Map', '循环响应图'],
+    bio: ['BioSR microtubules', 'BioSR 微管'],
+    sim: ['Simulated filaments', '仿真细丝'],
+    hint: ['Drag the divider or use the arrow keys to compare D1 with the response overlay.', '拖动分界线或使用方向键，对照首次重建 D1 与叠加响应图的同一位置。'],
+    down: ['Attenuation', '梯度减弱'],
+    up: ['Enhancement', '梯度增强'],
+    high: ['High stability', '稳定性高'],
+    low: ['Low stability', '稳定性低'],
+    notes: ['Display method', '显示方法'],
+    guide: ['Run in Fiji', '在 Fiji 中运行'],
+    retry: ['Retry', '重试']
+  };
+  const requestedLanguage = new URLSearchParams(location.search).get('lang');
+  let zh = requestedLanguage === 'zh' || (requestedLanguage !== 'en' && /^zh/i.test(navigator.language));
+  let sample = null;
+  let split = 47;
+  let full = false;
+  let request = 0;
+  let pointer = null;
+  let state = 'loading';
+
+  function caption() {
+    const data = samples[sample];
+    if (!data) return;
+    byId('field').textContent = data.field[Number(zh)];
+    byId('display').textContent = data.display[Number(zh)];
+    byId('credit').hidden = sample !== 'biosr';
+    document.title = byId(sample === 'biosr' ? 'bio' : 'sim').textContent + ' · LD-SN2N';
+    byId('bio').setAttribute('aria-pressed', String(sample === 'biosr'));
+    byId('sim').setAttribute('aria-pressed', String(sample === 'simulation'));
+    viewer.classList.toggle('sim', sample === 'simulation');
+  }
+
+  function progress(next) {
+    state = next;
+    const failed = next === 'error';
+    viewer.setAttribute('aria-busy', String(next === 'loading'));
+    byId('status').hidden = next === 'ready';
+    byId('retry').hidden = !failed;
+    if (next === 'ready') {
+      byId('message').textContent = '';
+      return;
+    }
+    byId('message').textContent = failed
+      ? (zh ? '图像加载失败。' : 'Could not load this image pair.')
+      : (zh ? '正在载入图像…' : 'Loading images…');
+  }
+
+  function move(value) {
+    split = Math.max(0, Math.min(100, value));
+    viewer.style.setProperty('--split', split + '%');
+    const rounded = Math.round(split);
+    viewer.setAttribute('aria-valuenow', String(rounded));
+    viewer.setAttribute('aria-valuetext', zh
+      ? 'D1 占左侧 ' + rounded + '%，叠加图占右侧 ' + (100 - rounded) + '%'
+      : rounded + '% D1, ' + (100 - rounded) + '% overlay');
+    byId('left').hidden = split * viewer.clientWidth / 100 < 80;
+    byId('right').hidden = (100 - split) * viewer.clientWidth / 100 < 123;
+  }
+
+  function layout() {
+    viewer.classList.toggle('full', full);
+    byId('fit').textContent = full ? (zh ? '局部' : 'Detail') : (zh ? '全幅' : 'Full field');
+    if (!CSS.supports('container-type', 'size') || !CSS.supports('width', '1cqw')) {
+      const area = viewer.parentElement;
+      const side = Math.min(area.clientWidth, area.clientHeight) + 'px';
+      viewer.style.width = viewer.style.height = full ? side : '';
+    }
+    move(split);
+  }
+
+  function language() {
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    for (const [id, label] of Object.entries(labels)) byId(id).textContent = label[Number(zh)];
+    document.title = byId('heading').textContent + ' · LD-SN2N';
+    byId('samples').setAttribute('aria-label', zh ? '示例' : 'Sample');
+    viewer.setAttribute('aria-label', zh ? 'D1 与局部响应叠加图的分界线' : 'Divider between D1 and the response overlay');
+    byId('language').lang = zh ? 'en' : 'zh-CN';
+    byId('language').textContent = zh ? 'EN' : '中文';
+    byId('guide').href = 'https://github.com/hexuchangjiu/LD-SN2N' +
+      (zh ? '/blob/main/docs/zh-CN.md#运行' : '#run-in-fiji');
+    caption();
+    layout();
+    progress(state);
+  }
+
+  function loadImage(file) {
+    const image = new Image();
+    const loaded = new Promise((resolve, reject) => {
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+    });
+    image.src = 'images/' + file;
+    return loaded;
+  }
+
+  async function show() {
+    const target = location.hash === '#simulation' ? 'simulation' : 'biosr';
+    const current = ++request;
+    if (sample === target) {
+      progress('ready');
+      return;
+    }
+    progress('loading');
+    try {
+      const pair = await Promise.all(samples[target].files.map(loadImage));
+      if (current !== request) return;
+      if (pair[0].naturalWidth !== pair[1].naturalWidth || pair[0].naturalHeight !== pair[1].naturalHeight) {
+        throw new Error('Image sizes differ');
+      }
+      pair.forEach((image, index) => {
+        image.id = index ? 'overlay' : 'base';
+        image.alt = '';
+        byId(image.id).replaceWith(image);
+      });
+      sample = target;
+      caption();
+      progress('ready');
+      move(split);
+    } catch {
+      if (current === request) progress('error');
+    }
+  }
+
+  function drag(event) {
+    const rect = viewer.getBoundingClientRect();
+    if (rect.width) move(100 * (event.clientX - rect.left) / rect.width);
+  }
+  viewer.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pointer = event.pointerId;
+    viewer.setPointerCapture(pointer);
+    drag(event);
+  };
+  viewer.onpointermove = event => {
+    if (pointer === event.pointerId && viewer.hasPointerCapture(pointer)) drag(event);
+  };
+  viewer.onlostpointercapture = event => { if (pointer === event.pointerId) pointer = null; };
+  viewer.ondblclick = () => move(47);
+  viewer.onkeydown = event => {
+    const step = event.shiftKey ? 10 : 2;
+    const keys = {
+      Home: 0, End: 100, ArrowLeft: split - step, ArrowRight: split + step,
+      ArrowDown: split - step, ArrowUp: split + step, PageDown: split - 10, PageUp: split + 10
+    };
+    if (Object.prototype.hasOwnProperty.call(keys, event.key)) {
+      event.preventDefault();
+      move(keys[event.key]);
+    }
+  };
+
+  byId('fit').onclick = () => { full = !full; layout(); };
+  byId('language').onclick = () => {
+    zh = !zh;
+    language();
+    const url = new URL(location.href);
+    url.searchParams.set('lang', zh ? 'zh' : 'en');
+    if (location.protocol !== 'file:') history.replaceState(null, '', url);
+  };
+  byId('retry').onclick = show;
+  byId('bio').onclick = () => { location.hash = 'biosr'; };
+  byId('sim').onclick = () => { location.hash = 'simulation'; };
+  window.addEventListener('hashchange', show);
+  window.addEventListener('resize', layout);
+  language();
+  show();
+</script>
+</body>
+</html>
